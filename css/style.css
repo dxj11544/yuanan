@@ -277,7 +277,7 @@ textarea { resize: vertical; line-height: 1.8; }
 .wish-actions .button { min-height: 44px; padding: .5rem .9rem; }
 .empty-state { text-align: center; border: 1px dashed var(--line); border-radius: var(--radius); padding: 2.4rem 1.2rem; background: color-mix(in srgb, var(--surface) 65%, transparent); }
 
-.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1rem; margin-bottom: 2rem; }
+.stats-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 1rem; margin-bottom: 2rem; }
 .stat-card { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 1.25rem; text-align: center; }
 .stat-card::before { content:""; position:absolute; left:50%; top:0; width:42px; height:3px; transform:translateX(-50%); background:var(--accent); border-radius:0 0 999px 999px; }
 .stat-card strong { display: block; font-size: 2.2rem; line-height: 1.2; color: var(--accent-dark); }
@@ -351,3 +351,93 @@ html[data-theme="dark"] .brand-seal, html[data-theme="dark"] .hero-seal { color:
 @media (max-width: 680px) {
   .toast { top: auto; bottom: calc(6.9rem + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- 每日寄语 / 心之所向 ---------- */
+.daily-note {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  margin: 1.5rem 0 .4rem; padding: .85rem 1.05rem;
+  border-left: 3px solid var(--accent); border-radius: 0 14px 14px 0;
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+.daily-note span { color: var(--accent-dark); letter-spacing: .24em; font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.daily-note strong { color: var(--ink); font-size: 1.05rem; letter-spacing: .02em; }
+.temple-card { margin-top: 1.2rem; }
+.temple-tools { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-top: 1rem; }
+.temple-tools .field { margin: 0; min-width: 200px; }
+.temple-tools .grow { flex: 1 1 240px; }
+.temple-detail { margin: 1rem 0 0; color: var(--ink-2); }
+.temple-detail strong { color: var(--ink); letter-spacing: .06em; }
+input[type="date"] {
+  width: 100%; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--paper-2); color: var(--ink); padding: .9rem 1rem; min-height: 48px;
+}
+
+/* ---------- 上香三步 ---------- */
+.incense-types { margin-top: 1rem; }
+.incense-types .chip small { display: block; font-size: .78rem; opacity: .85; letter-spacing: .02em; }
+.incense-types .chip { text-align: left; border-radius: 16px; padding: .55rem .95rem; }
+.incense-types .chip:disabled { opacity: .55; cursor: not-allowed; }
+.step-row {
+  display: flex; gap: .4rem; list-style: none; margin: 1rem 0 .2rem; padding: 0;
+  counter-reset: step;
+}
+.step-row li {
+  flex: 1; text-align: center; padding: .42rem .2rem; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--ink-3); font-size: .9rem; background: var(--paper-2);
+}
+.step-row li.is-current { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); font-weight: 700; }
+.step-row li.is-done { color: var(--sage); border-color: color-mix(in srgb, var(--sage) 55%, var(--line)); }
+.burn-wrap { margin: .6rem 0 1rem; }
+.burn-bar { height: 8px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); overflow: hidden; }
+.burn-bar span {
+  display: block; height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), var(--accent));
+  transition: width 1s linear;
+}
+.burn-wrap .quiet-note { margin: .45rem 0 0; }
+
+/* ---------- 木鱼与环境音 ---------- */
+.meditation-extras {
+  display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap;
+  margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
+}
+.woodfish {
+  display: grid; justify-items: center; gap: .15rem; cursor: pointer;
+  background: var(--paper-2); border: 1px solid var(--line); border-radius: 20px;
+  padding: .8rem 1.1rem .65rem; color: var(--ink-2); min-width: 132px; min-height: 44px;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.woodfish:hover { border-color: var(--gold); }
+.woodfish svg { width: 104px; height: auto; display: block; }
+.woodfish .fish-body { fill: color-mix(in srgb, var(--gold) 34%, var(--surface)); stroke: var(--gold); stroke-width: 2.4; }
+.woodfish .fish-line { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; }
+.woodfish .fish-eye { fill: var(--ink-2); }
+.woodfish .fish-mallet { stroke: var(--ink-2); stroke-width: 3.4; stroke-linecap: round; transform-origin: 86px 7px; }
+.woodfish .fish-head { fill: var(--accent); }
+.woodfish.is-knock { transform: scale(.97); }
+.woodfish.is-knock .fish-mallet { animation: mallet-knock .32s ease; }
+@keyframes mallet-knock { 0% { transform: rotate(0deg); } 45% { transform: rotate(-24deg); } 100% { transform: rotate(0deg); } }
+.extras-side { display: grid; gap: .55rem; justify-items: start; }
+.extras-side p { margin: 0; }
+.text-button {
+  background: none; border: 0; padding: .2rem .35rem; cursor: pointer;
+  color: var(--accent-dark); text-decoration: underline; text-underline-offset: 3px; min-height: 32px;
+}
+
+/* ---------- 心愿达成 ---------- */
+.tag.achieved { background: color-mix(in srgb, var(--sage) 20%, var(--surface)); color: var(--sage); border-color: color-mix(in srgb, var(--sage) 55%, var(--line)); font-weight: 700; }
+.wish-card.is-achieved { background: linear-gradient(180deg, color-mix(in srgb, var(--sage) 10%, var(--surface)), var(--surface)); }
+.wish-card.is-achieved::before { background: linear-gradient(var(--sage), var(--gold)); }
+.wish-card.is-achieved p { color: var(--ink-2); }
+.wish-target { color: var(--ink-3); font-size: .9rem; }
+
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .stats-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .meditation-extras { justify-content: center; text-align: center; }
+  .extras-side { justify-items: center; }
+  .step-row li { font-size: .84rem; }
+}
+[hidden] { display: none !important; }
