@@ -112,3 +112,106 @@ test('normalizeState 会清理非法分类、重复记录与设置', () => {
   assert.equal(normalized.settings.hideDemo, false);
   assert.deepEqual(normalized.interests, { wishbook: true, membership: false });
 });
+
+test('每日寄语同一天不变、跨天轮换且共 30 句', () => {
+  assert.equal(Core.DAILY_NOTES.length, 30);
+  const morning = Core.dailyNote(new Date(2026, 11, 30, 8, 0));
+  const night = Core.dailyNote(new Date(2026, 11, 30, 23, 59));
+  assert.equal(morning, night);
+  const notes = new Set();
+  for (let i = 0; i < 30; i++) notes.add(Core.dailyNote(new Date(2026, 0, 1 + i)));
+  assert.equal(notes.size, 30);
+  assert.equal(Core.dailyNote(new Date(2026, 0, 31)), Core.dailyNote(new Date(2026, 0, 1)));
+});
+
+test('燃烧进度按真实时间戳推算并识别燃尽', () => {
+  const litAt = new Date('2026-12-30T08:00:00Z');
+  const incense = { typeId: 'qing', litAt: litAt.toISOString(), stage: 'placed' };
+  const half = Core.burnProgress(incense, litAt.getTime() + 7.5 * 60 * 1000);
+  assert.equal(half.percent, 50);
+  assert.equal(half.remainingMs, 7.5 * 60 * 1000);
+  assert.equal(half.done, false);
+  const done = Core.burnProgress(incense, litAt.getTime() + 16 * 60 * 1000);
+  assert.equal(done.done, true);
+  assert.equal(done.percent, 100);
+  assert.equal(Core.burnProgress({ typeId: 'unknown', litAt: litAt.toISOString(), stage: 'lit' }), null);
+  assert.equal(Core.burnProgress(null), null);
+  assert.deepEqual(Core.INCENSE_TYPES.map((t) => t.minutes), [15, 30, 60]);
+});
+
+test('愿望期望日期校验与达成标记往返', () => {
+  const state = Core.defaultState();
+  assert.equal(Core.validateWishInput({ content: '愿', category: '平安', mood: '平静', visibility: 'private', targetDate: '2026-02-30' }).ok, false);
+  assert.equal(Core.validateWishInput({ content: '愿', category: '平安', mood: '平静', visibility: 'private', targetDate: '2027-01-01' }).ok, true);
+  const created = Core.upsertWish(state, { content: '愿家人平安', category: '家人', mood: '感恩', visibility: 'private', targetDate: '2027-06-01' });
+  assert.equal(created.wish.targetDate, '2027-06-01');
+  assert.equal(created.wish.achievedAt, null);
+  const achieved = Core.toggleWishAchieved(state, created.wish.id, new Date('2027-05-01T00:00:00Z'));
+  assert.equal(achieved.achievedAt, '2027-05-01T00:00:00.000Z');
+  assert.equal(Core.computeStats(state).achievedCount, 1);
+  Core.toggleWishAchieved(state, created.wish.id);
+  assert.equal(state.wishes[0].achievedAt, null);
+  assert.equal(Core.computeStats(state).achievedCount, 0);
+  assert.equal(Core.toggleWishAchieved(state, 'missing'), null);
+});
+
+test('心之所向寺院名单完整且可搜索', () => {
+  assert.equal(Core.TEMPLES.length, 29);
+  assert.equal(new Set(Core.TEMPLES.map((t) => t.id)).size, 29);
+  assert.equal(Core.findTemple('lingyin').name, '灵隐寺');
+  assert.equal(Core.findTemple('nope'), null);
+  assert.ok(Core.searchTemples('杭州').some((t) => t.name === '灵隐寺'));
+  assert.ok(Core.searchTemples('北京').length >= 3);
+  assert.equal(Core.searchTemples('').length, 29);
+  assert.equal(Core.searchTemples('不存在的地方xyz').length, 0);
+  Core.TEMPLES.forEach((t) => {
+    assert.ok(t.name && t.place && t.brief);
+    assert.equal('baseHeat' in t, false);
+  });
+});
+
+test('新字段规范化：非法寺院/香型被清理，合法值保留', () => {
+  const normalized = Core.normalizeState({
+    wishes: [{ id: 'a', content: '愿安稳', category: '平安', mood: '平静', visibility: 'private', targetDate: 'bad', achievedAt: 'not-a-date' }],
+    incense: { typeId: 'tan', litAt: '2026-12-30T08:00:00.000Z', stage: 'weird' },
+    templeId: 'lingyin'
+  });
+  assert.equal(normalized.wishes[0].targetDate, null);
+  assert.equal(normalized.wishes[0].achievedAt, null);
+  assert.deepEqual(normalized.incense, { typeId: 'tan', litAt: '2026-12-30T08:00:00.000Z', stage: 'lit' });
+  assert.equal(normalized.templeId, 'lingyin');
+  const cleaned = Core.normalizeState({ incense: { typeId: 'nope', litAt: '2026-12-30T08:00:00.000Z' }, templeId: 'nope' });
+  assert.equal(cleaned.incense, null);
+  assert.equal(cleaned.templeId, null);
+});
+
+test('旧版导出仍可导入，新字段导出后可往返', () => {
+  const legacy = {
+    app: 'yuanan', version: 1, exportedAt: '2026-12-30T00:00:00.000Z',
+    data: {
+      version: 1,
+      wishes: [{ id: 'old-1', content: '旧心愿', category: '平安', mood: '平静', visibility: 'private', demo: false, createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' }],
+      rituals: [], blessings: {},
+      draft: { content: '', category: '心境', mood: '平静', visibility: 'private', updatedAt: null },
+      settings: { theme: 'system', hideDemo: false },
+      interests: { wishbook: false, membership: false }
+    }
+  };
+  const imported = Core.validateImport(legacy);
+  assert.equal(imported.ok, true);
+  assert.equal(imported.state.wishes[0].targetDate, null);
+  assert.equal(imported.state.incense, null);
+  assert.equal(imported.state.templeId, null);
+
+  const state = Core.defaultState();
+  Core.upsertWish(state, { content: '愿去看看', category: '心境', mood: '期待', visibility: 'private', targetDate: '2027-03-01' });
+  Core.toggleWishAchieved(state, state.wishes[0].id, new Date('2027-02-01T00:00:00Z'));
+  state.incense = { typeId: 'chen', litAt: '2026-12-30T08:00:00.000Z', stage: 'placed' };
+  state.templeId = 'puji';
+  const roundTrip = Core.validateImport(Core.buildExport(state));
+  assert.equal(roundTrip.ok, true);
+  assert.equal(roundTrip.state.wishes[0].targetDate, '2027-03-01');
+  assert.equal(roundTrip.state.wishes[0].achievedAt, '2027-02-01T00:00:00.000Z');
+  assert.deepEqual(roundTrip.state.incense, state.incense);
+  assert.equal(roundTrip.state.templeId, 'puji');
+});
