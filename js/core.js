@@ -30,8 +30,81 @@
     return (prefix || 'id') + '-' + Date.now().toString(36) + '-' + Math.floor(rand * 1e9).toString(36);
   }
 
+  // 每日寄语：原创短句，按日期轮换；只安放情绪，不承诺任何效果。
+  var DAILY_NOTES = [
+    '把今天过慢一点，也是一种抵达。',
+    '不必想清楚全部，先把眼前这一件做好。',
+    '心里有风的时候，就坐下来听一会儿。',
+    '愿望写下来，心就有了安放的地方。',
+    '慢，不是落后；是给自己留一条回来的路。',
+    '一呼一吸之间，日子已经在往前走了。',
+    '有些答案，要等心静下来才肯露面。',
+    '把肩膀放下，今天已经够努力了。',
+    '清茶一盏，闲事暂放。',
+    '愿你惦记的人，今晚都有好眠。',
+    '山不催人，人也不必催自己。',
+    '把烦恼写小一点，把呼吸放长一点。',
+    '此刻安静，就是此刻的收获。',
+    '不必事事有回音，先让自己听见自己。',
+    '风会过去，坐着的人还在。',
+    '愿望不必宏大，真实就好。',
+    '留一刻空白给自己，不算浪费。',
+    '心若安放，哪里都是归处。',
+    '把今天的疲惫，轻轻放在门外。',
+    '一炷香的时间，足够与自己和解。',
+    '愿日子寻常，愿心里有光。',
+    '不追赶，不躲藏，就在这里坐一会儿。',
+    '把想说的话，写给明天的自己。',
+    '安静不是没有声音，是心里不再吵闹。',
+    '愿每一次出发，都有平安相随。',
+    '把手头的事做完，把心头的结放下。',
+    '云来云去，天空始终在那里。',
+    '给自己一分钟，什么都不证明。',
+    '愿你所愿，慢慢有回响。',
+    '今晚早点休息，明天再慢慢来。'
+  ];
+
+  var INCENSE_TYPES = [
+    { id: 'qing', name: '清香', minutes: 15, desc: '清淡，约燃 15 分钟' },
+    { id: 'tan', name: '檀香', minutes: 30, desc: '温厚，约燃 30 分钟' },
+    { id: 'chen', name: '沉香', minutes: 60, desc: '沉静，约燃 60 分钟' }
+  ];
+
+  // 心之所向：真实寺院仅作灵感记录，与各寺院无合作关系，不排名、不暗示效果。
+  var TEMPLES = [
+    { id: 'lingyin', name: '灵隐寺', place: '浙江 · 杭州', brief: '西湖西侧山林中的古寺，溪声与钟声相伴。' },
+    { id: 'baima', name: '白马寺', place: '河南 · 洛阳', brief: '相传为中国最早的佛寺之一，院落古朴。' },
+    { id: 'shaolin', name: '少林寺', place: '河南 · 登封', brief: '嵩山脚下，禅意与功夫在此相遇。' },
+    { id: 'hanshan', name: '寒山寺', place: '江苏 · 苏州', brief: '枫桥边上，夜半钟声传了许多年。' },
+    { id: 'qixia', name: '栖霞寺', place: '江苏 · 南京', brief: '栖霞山中，秋日枫叶与千佛岩相映。' },
+    { id: 'daming', name: '大明寺', place: '江苏 · 扬州', brief: '蜀冈高处，可望江淮平野。' },
+    { id: 'jinshan', name: '金山寺', place: '江苏 · 镇江', brief: '依山临江，殿宇层层而上。' },
+    { id: 'nanputuo', name: '南普陀寺', place: '福建 · 厦门', brief: '五老峰下，面朝大海，香火安静。' },
+    { id: 'guiyuan', name: '归元寺', place: '湖北 · 武汉', brief: '汉阳城内，五百罗汉各有神态。' },
+    { id: 'baoguang', name: '宝光寺', place: '四川 · 成都', brief: '新都古寺，舍利塔与银杏相伴。' },
+    { id: 'wenshu', name: '文殊院', place: '四川 · 成都', brief: '闹市一隅，庭院里有难得的清静。' },
+    { id: 'daciensi', name: '大慈恩寺', place: '陕西 · 西安', brief: '大雁塔下，玄奘译经的故事流传至今。' },
+    { id: 'famen', name: '法门寺', place: '陕西 · 宝鸡', brief: '关中平原上的古刹，地宫闻名。' },
+    { id: 'taer', name: '塔尔寺', place: '青海 · 西宁', brief: '湟水河畔，酥油花细腻动人。' },
+    { id: 'labrang', name: '拉卜楞寺', place: '甘肃 · 甘南', brief: '大夏河边，转经廊长长延伸。' },
+    { id: 'xuankong', name: '悬空寺', place: '山西 · 大同', brief: '恒山峭壁之上，楼阁半悬半嵌。' },
+    { id: 'xiantong', name: '显通寺', place: '山西 · 五台山', brief: '台怀镇中，铜殿在山色里静立。' },
+    { id: 'puji', name: '普济寺', place: '浙江 · 普陀山', brief: '海岛南端，潮声隐隐入殿。' },
+    { id: 'baoguo', name: '报国寺', place: '四川 · 峨眉山', brief: '峨眉山脚，是登山路的起点。' },
+    { id: 'huacheng', name: '化城寺', place: '安徽 · 九华山', brief: '九华街上，古松掩着山门。' },
+    { id: 'nanhua', name: '南华寺', place: '广东 · 韶关', brief: '曹溪之畔，禅宗祖庭之一。' },
+    { id: 'guangxiao', name: '光孝寺', place: '广东 · 广州', brief: '老城深处，菩提树影婆娑。' },
+    { id: 'qingyun', name: '庆云寺', place: '广东 · 肇庆', brief: '鼎湖山中，林深雾重，泉声不断。' },
+    { id: 'tanzhe', name: '潭柘寺', place: '北京 · 门头沟', brief: '西山深处，古银杏参天。' },
+    { id: 'jietai', name: '戒台寺', place: '北京 · 门头沟', brief: '马鞍山上，松风绕着戒坛。' },
+    { id: 'yonghe', name: '雍和宫', place: '北京 · 东城', brief: '城中院落，建筑精美，香火不断。' },
+    { id: 'yufo', name: '玉佛寺', place: '上海 · 普陀', brief: '闹市之中，一方安静的院落。' },
+    { id: 'jingan', name: '静安寺', place: '上海 · 静安', brief: '高楼环绕之间，殿宇金碧辉煌。' },
+    { id: 'dafo', name: '大佛寺', place: '浙江 · 新昌', brief: '石城山中，江南大佛静坐千年。' }
+  ];
+
   function emptyDraft() {
-    return { content: '', category: '心境', mood: '平静', visibility: 'private', updatedAt: null };
+    return { content: '', category: '心境', mood: '平静', visibility: 'private', targetDate: '', updatedAt: null };
   }
 
   function defaultState() {
@@ -42,8 +115,61 @@
       blessings: {},
       draft: emptyDraft(),
       settings: { theme: 'system', hideDemo: false },
-      interests: { wishbook: false, membership: false }
+      interests: { wishbook: false, membership: false },
+      incense: null,
+      templeId: null
     };
+  }
+
+  function dailyNote(date) {
+    var d = date instanceof Date ? date : new Date();
+    var dayNumber = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    var index = ((dayNumber % DAILY_NOTES.length) + DAILY_NOTES.length) % DAILY_NOTES.length;
+    return DAILY_NOTES[index];
+  }
+
+  function findIncenseType(id) {
+    return INCENSE_TYPES.find(function (t) { return t.id === id; }) || null;
+  }
+
+  function findTemple(id) {
+    return TEMPLES.find(function (t) { return t.id === id; }) || null;
+  }
+
+  function searchTemples(query) {
+    var q = cleanText(query || '', 40);
+    if (!q) return TEMPLES.slice();
+    return TEMPLES.filter(function (t) {
+      return (t.name + ' ' + t.place + ' ' + t.brief).indexOf(q) >= 0;
+    });
+  }
+
+  // 燃烧进度按真实时间戳推算，刷新页面后仍可恢复。
+  function burnProgress(incense, nowMs) {
+    if (!incense) return null;
+    var type = findIncenseType(incense.typeId);
+    if (!type) return null;
+    var totalMs = type.minutes * 60 * 1000;
+    var litMs = Date.parse(incense.litAt);
+    if (Number.isNaN(litMs)) return null;
+    var now = typeof nowMs === 'number' ? nowMs : Date.now();
+    var elapsedMs = Math.min(Math.max(now - litMs, 0), totalMs);
+    return {
+      type: type,
+      stage: incense.stage,
+      totalMs: totalMs,
+      elapsedMs: elapsedMs,
+      remainingMs: totalMs - elapsedMs,
+      percent: Math.round((elapsedMs / totalMs) * 1000) / 10,
+      done: elapsedMs >= totalMs
+    };
+  }
+
+  function validTargetDate(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    var parts = value.split('-').map(Number);
+    var d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    return d.getUTCFullYear() === parts[0] && d.getUTCMonth() === parts[1] - 1 && d.getUTCDate() === parts[2];
   }
 
   function isPlainObject(value) {
@@ -68,10 +194,19 @@
       category: CATEGORIES.indexOf(raw.category) >= 0 ? raw.category : '心境',
       mood: MOODS.indexOf(raw.mood) >= 0 ? raw.mood : '平静',
       visibility: VISIBILITIES.indexOf(raw.visibility) >= 0 ? raw.visibility : 'private',
+      targetDate: validTargetDate(raw.targetDate) ? raw.targetDate : null,
+      achievedAt: validDateString(raw.achievedAt) ? raw.achievedAt : null,
       demo: false,
       createdAt: validDateString(raw.createdAt) ? raw.createdAt : nowIso(),
       updatedAt: validDateString(raw.updatedAt) ? raw.updatedAt : nowIso()
     };
+  }
+
+  function normalizeIncense(raw) {
+    if (!isPlainObject(raw) || !findIncenseType(raw.typeId)) return null;
+    if (!validDateString(raw.litAt)) return null;
+    var stage = ['lit', 'honored', 'placed'].indexOf(raw.stage) >= 0 ? raw.stage : 'lit';
+    return { typeId: raw.typeId, litAt: raw.litAt, stage: stage };
   }
 
   function normalizeRitual(raw) {
@@ -116,9 +251,12 @@
         category: CATEGORIES.indexOf(raw.draft.category) >= 0 ? raw.draft.category : '心境',
         mood: MOODS.indexOf(raw.draft.mood) >= 0 ? raw.draft.mood : '平静',
         visibility: VISIBILITIES.indexOf(raw.draft.visibility) >= 0 ? raw.draft.visibility : 'private',
+        targetDate: validTargetDate(raw.draft.targetDate) ? raw.draft.targetDate : '',
         updatedAt: validDateString(raw.draft.updatedAt) ? raw.draft.updatedAt : null
       };
     }
+    state.incense = normalizeIncense(raw.incense);
+    state.templeId = findTemple(raw.templeId) ? raw.templeId : null;
     if (isPlainObject(raw.settings)) {
       state.settings.theme = ['system', 'light', 'dark'].indexOf(raw.settings.theme) >= 0 ? raw.settings.theme : 'system';
       state.settings.hideDemo = raw.settings.hideDemo === true;
@@ -173,7 +311,17 @@
     if (CATEGORIES.indexOf(input.category) < 0) return { ok: false, error: '请选择一个分类。' };
     if (MOODS.indexOf(input.mood) < 0) return { ok: false, error: '请选择此刻的心情。' };
     if (VISIBILITIES.indexOf(input.visibility) < 0) return { ok: false, error: '请选择可见范围。' };
-    return { ok: true, value: { content: content, category: input.category, mood: input.mood, visibility: input.visibility } };
+    var targetDate = input.targetDate ? String(input.targetDate) : '';
+    if (targetDate && !validTargetDate(targetDate)) return { ok: false, error: '期望日期不太对，请重新选择或留空。' };
+    return { ok: true, value: { content: content, category: input.category, mood: input.mood, visibility: input.visibility, targetDate: targetDate || null } };
+  }
+
+  function toggleWishAchieved(state, wishId, now) {
+    var wish = state.wishes.find(function (w) { return w.id === wishId; });
+    if (!wish) return null;
+    wish.achievedAt = wish.achievedAt ? null : nowIso(now);
+    wish.updatedAt = nowIso(now);
+    return wish;
   }
 
   function upsertWish(state, input, editingId, now) {
@@ -185,7 +333,7 @@
       Object.assign(existing, checked.value, { updatedAt: stamp });
       return { ok: true, wish: existing, created: false };
     }
-    var wish = Object.assign({ id: createId('wish'), demo: false, createdAt: stamp, updatedAt: stamp }, checked.value);
+    var wish = Object.assign({ id: createId('wish'), demo: false, achievedAt: null, createdAt: stamp, updatedAt: stamp }, checked.value);
     state.wishes.unshift(wish);
     return { ok: true, wish: wish, created: true };
   }
@@ -212,6 +360,7 @@
     });
     return {
       wishCount: state.wishes.length,
+      achievedCount: state.wishes.filter(function (w) { return Boolean(w.achievedAt); }).length,
       publicWishCount: state.wishes.filter(function (w) { return w.visibility === 'public'; }).length,
       meditationMinutes: Math.round(meditation.reduce(function (sum, r) { return sum + r.minutes; }, 0) * 10) / 10,
       meditationCount: meditation.length,
@@ -269,6 +418,16 @@
     MOODS: MOODS,
     MAX_WISH_LENGTH: MAX_WISH_LENGTH,
     DEMO_WISHES: DEMO_WISHES,
+    DAILY_NOTES: DAILY_NOTES,
+    INCENSE_TYPES: INCENSE_TYPES,
+    TEMPLES: TEMPLES,
+    dailyNote: dailyNote,
+    findIncenseType: findIncenseType,
+    findTemple: findTemple,
+    searchTemples: searchTemples,
+    burnProgress: burnProgress,
+    validTargetDate: validTargetDate,
+    toggleWishAchieved: toggleWishAchieved,
     createId: createId,
     emptyDraft: emptyDraft,
     defaultState: defaultState,

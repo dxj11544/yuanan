@@ -37,6 +37,12 @@
     return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
   }
 
+  function formatTargetDate(value) {
+    if (!value) return '';
+    var parts = value.split('-').map(Number);
+    return parts[0] + ' 年 ' + parts[1] + ' 月 ' + parts[2] + ' 日';
+  }
+
   /* ---------- 主题与路由 ---------- */
   function applyTheme() {
     if (state.settings.theme === 'system') document.documentElement.removeAttribute('data-theme');
@@ -75,7 +81,20 @@
   }
   window.addEventListener('hashchange', function () { renderRoute(true); });
 
-  /* ---------- 今日摘要 ---------- */
+  /* ---------- 每日寄语与今日摘要 ---------- */
+  function renderDailyNote() {
+    $('#dailyNote').textContent = Core.dailyNote(new Date());
+    var temple = Core.findTemple(state.templeId);
+    var line = $('#todayTemple');
+    if (temple) {
+      line.hidden = false;
+      line.textContent = '心之所向：' + temple.name + '（' + temple.place + '）。想去看看，或只是惦记。';
+    } else {
+      line.hidden = true;
+      line.textContent = '';
+    }
+  }
+
   function renderTodaySummary() {
     var stats = Core.computeStats(state);
     var parts = [];
@@ -84,19 +103,136 @@
     $('#todaySummary').textContent = parts.length ? parts.join(' · ') + '。今天也可以慢慢来。' : '第一次来也没关系，先坐一分钟。';
   }
 
-  /* ---------- 上香 ---------- */
-  var incenseLit = false;
-  $('#incenseButton').addEventListener('click', function () {
-    incenseLit = !incenseLit;
-    var card = $('#incenseTitle').closest('.ritual-card');
-    card.classList.toggle('is-lit', incenseLit);
-    $('#incenseState').textContent = incenseLit ? '香烟袅袅' : '未点燃';
-    this.textContent = incenseLit ? '让香慢慢燃着（点按熄灭）' : '点燃这炷香';
-    if (incenseLit) {
-      state.rituals.push({ id: Core.createId('ritual'), type: 'incense', minutes: 0, completedAt: new Date().toISOString() });
-      save(); renderTodaySummary(); renderStats();
-      toast('香已点燃。把心愿在心里轻轻放一放。');
+  /* ---------- 上香三步：选香 → 点燃 → 敬香 → 安放 ---------- */
+  var selectedIncenseType = 'qing';
+  var burnTimerId = null;
+
+  function incenseCard() { return $('#incenseTitle').closest('.ritual-card'); }
+
+  function renderIncenseTypes(locked) {
+    var wrap = $('#incenseTypes');
+    wrap.innerHTML = '';
+    Core.INCENSE_TYPES.forEach(function (type) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chip';
+      button.disabled = locked;
+      button.setAttribute('aria-pressed', String(type.id === (locked && state.incense ? state.incense.typeId : selectedIncenseType)));
+      button.innerHTML = escapeHtml(type.name) + '<small>' + escapeHtml(type.desc) + '</small>';
+      button.addEventListener('click', function () {
+        selectedIncenseType = type.id;
+        renderIncense();
+      });
+      wrap.appendChild(button);
+    });
+  }
+
+  function formatRemaining(ms) {
+    var minutes = Math.ceil(ms / 60000);
+    if (minutes >= 60) return '约剩 1 小时';
+    if (minutes <= 1) return '快燃尽了';
+    return '约剩 ' + minutes + ' 分钟';
+  }
+
+  function renderIncense() {
+    var incense = state.incense;
+    var progress = Core.burnProgress(incense, Date.now());
+    if (incense && progress && progress.done) selectedIncenseType = incense.typeId;
+    renderIncenseTypes(Boolean(incense && progress && !progress.done));
+    var card = incenseCard();
+    var button = $('#incenseButton');
+    var stop = $('#incenseStop');
+    var steps = { choose: 0, light: 1, honor: 2, place: 3 };
+    var current = 'choose';
+    if (incense && progress && progress.done) current = 'done';
+    else if (incense) current = incense.stage === 'lit' ? 'honor' : incense.stage === 'honored' ? 'place' : 'done';
+
+    $$('#incenseSteps li').forEach(function (li) {
+      var idx = steps[li.dataset.step];
+      var curIdx = current === 'done' ? 4 : steps[current === 'choose' ? 'light' : current];
+      li.classList.toggle('is-current', current !== 'done' && idx === curIdx);
+      li.classList.toggle('is-done', idx < curIdx);
+    });
+
+    card.classList.toggle('is-lit', Boolean(incense && progress && !progress.done));
+    stop.hidden = !incense;
+
+    if (!incense) {
+      $('#incenseState').textContent = '未点燃';
+      $('#incenseHint').textContent = '选一炷香，点燃，敬一敬，再安放。把注意力放在呼吸上，不必想出答案。';
+      button.textContent = '点燃这炷香';
+      $('#burnWrap').hidden = true;
+      return;
     }
+    var type = progress ? progress.type : Core.findIncenseType(incense.typeId);
+    $('#burnWrap').hidden = false;
+    if (progress) {
+      $('#burnFill').style.width = progress.percent + '%';
+      $('#burnBar').setAttribute('aria-valuenow', String(Math.round(progress.percent)));
+      $('#burnText').textContent = progress.done
+        ? type.name + '已燃尽。香灰安静，心也安静。'
+        : type.name + '燃着 · ' + formatRemaining(progress.remainingMs) + '（刷新页面也不会丢）';
+    }
+    if (progress && progress.done) {
+      $('#incenseState').textContent = '已燃尽';
+      $('#incenseHint').textContent = '这一炷香走完了。想再点一炷，或者就坐一会儿。';
+      button.textContent = '再点一炷香';
+      stop.textContent = '收起香灰';
+    } else if (incense.stage === 'lit') {
+      $('#incenseState').textContent = '已点燃';
+      $('#incenseHint').textContent = '双手合十，在心里把愿望轻轻说一遍，再点「敬香」。';
+      button.textContent = '敬香';
+      stop.textContent = '提前熄灭';
+    } else if (incense.stage === 'honored') {
+      $('#incenseState').textContent = '已敬香';
+      $('#incenseHint').textContent = '把香稳稳安放好，让它自己慢慢燃。';
+      button.textContent = '安放这炷香';
+      stop.textContent = '提前熄灭';
+    } else {
+      $('#incenseState').textContent = '香烟袅袅';
+      $('#incenseHint').textContent = '香已安放。接下来不用做什么，坐一会儿就好。';
+      button.textContent = '去静坐一会儿';
+      stop.textContent = '提前熄灭';
+    }
+  }
+
+  function ensureBurnTicker() {
+    if (burnTimerId) return;
+    burnTimerId = window.setInterval(function () {
+      if (state.incense) renderIncense();
+    }, 30000);
+  }
+
+  $('#incenseButton').addEventListener('click', function () {
+    var incense = state.incense;
+    var progress = Core.burnProgress(incense, Date.now());
+    if (!incense || (progress && progress.done)) {
+      state.incense = { typeId: selectedIncenseType, litAt: new Date().toISOString(), stage: 'lit' };
+      save(); renderIncense(); ensureBurnTicker();
+      toast('香已点燃。双手合十，敬一敬。');
+      return;
+    }
+    if (incense.stage === 'lit') {
+      incense.stage = 'honored';
+      save(); renderIncense();
+      toast('敬香完成。把香安放好。');
+      return;
+    }
+    if (incense.stage === 'honored') {
+      incense.stage = 'placed';
+      state.rituals.push({ id: Core.createId('ritual'), type: 'incense', minutes: 0, completedAt: new Date().toISOString() });
+      save(); renderIncense(); renderTodaySummary(); renderStats();
+      toast('香已安放。把心愿在心里轻轻放一放。');
+      return;
+    }
+    $('#meditationTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  $('#incenseStop').addEventListener('click', function () {
+    var progress = Core.burnProgress(state.incense, Date.now());
+    state.incense = null;
+    save(); renderIncense();
+    toast(progress && progress.done ? '香灰已收起。' : '香已熄灭。想点时再点。');
   });
 
   /* ---------- 静坐计时 ---------- */
@@ -203,6 +339,171 @@
     renderTimer();
   });
 
+  /* ---------- 木鱼与环境音（WebAudio 本地合成，无外部音频） ---------- */
+  var audioCtx = null;
+  var woodfishCount = 0;
+  var ambient = { on: false, nodes: null };
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function knockWoodfish() {
+    var ctx = ensureAudio();
+    if (ctx) {
+      var t = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(620, t);
+      osc.frequency.exponentialRampToValueAtTime(210, t + 0.09);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.32, t + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.3);
+      // 一点木质敲击的噪声边
+      var noiseLen = Math.floor(ctx.sampleRate * 0.03);
+      var buffer = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < noiseLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / noiseLen);
+      var noise = ctx.createBufferSource(); noise.buffer = buffer;
+      var noiseFilter = ctx.createBiquadFilter(); noiseFilter.type = 'bandpass'; noiseFilter.frequency.value = 1800; noiseFilter.Q.value = 1.2;
+      var noiseGain = ctx.createGain(); noiseGain.gain.value = 0.12;
+      noise.connect(noiseFilter).connect(noiseGain).connect(ctx.destination);
+      noise.start(t);
+    }
+    woodfishCount += 1;
+    $('#woodfishCount').textContent = woodfishCount;
+    var btn = $('#woodfishButton');
+    btn.classList.remove('is-knock');
+    void btn.offsetWidth;
+    btn.classList.add('is-knock');
+    window.setTimeout(function () { btn.classList.remove('is-knock'); }, 340);
+  }
+  $('#woodfishButton').addEventListener('click', knockWoodfish);
+  $('#woodfishReset').addEventListener('click', function () {
+    woodfishCount = 0;
+    $('#woodfishCount').textContent = '0';
+  });
+
+  function stopAmbient() {
+    if (!ambient.nodes) return;
+    var nodes = ambient.nodes;
+    ambient.nodes = null;
+    ambient.on = false;
+    try {
+      var t = audioCtx.currentTime;
+      nodes.master.gain.cancelScheduledValues(t);
+      nodes.master.gain.setValueAtTime(nodes.master.gain.value, t);
+      nodes.master.gain.linearRampToValueAtTime(0.0001, t + 0.6);
+      window.setTimeout(function () {
+        nodes.sources.forEach(function (src) { try { src.stop(); } catch (e) { /* 已停止 */ } });
+        nodes.master.disconnect();
+      }, 700);
+    } catch (e) { /* 忽略音频清理错误 */ }
+  }
+
+  function startAmbient() {
+    var ctx = ensureAudio();
+    if (!ctx) { toast('这个浏览器不支持本地合成声音。'); return false; }
+    var master = ctx.createGain();
+    master.gain.value = 0.0001;
+    master.connect(ctx.destination);
+    var sources = [];
+    // 雨声般的柔和噪声
+    var len = ctx.sampleRate * 2;
+    var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buffer.getChannelData(0);
+    var last = 0;
+    for (var i = 0; i < len; i++) {
+      var white = Math.random() * 2 - 1;
+      last = (last + 0.02 * white) / 1.02;
+      data[i] = last * 3.2;
+    }
+    var noise = ctx.createBufferSource(); noise.buffer = buffer; noise.loop = true;
+    var lowpass = ctx.createBiquadFilter(); lowpass.type = 'lowpass'; lowpass.frequency.value = 520;
+    var noiseGain = ctx.createGain(); noiseGain.gain.value = 0.5;
+    noise.connect(lowpass).connect(noiseGain).connect(master);
+    noise.start(); sources.push(noise);
+    // 低音量泛音垫
+    [196, 294].forEach(function (freq, idx) {
+      var osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
+      var g = ctx.createGain(); g.gain.value = idx === 0 ? 0.16 : 0.07;
+      var lfo = ctx.createOscillator(); lfo.frequency.value = 0.07 + idx * 0.03;
+      var lfoGain = ctx.createGain(); lfoGain.gain.value = 0.04;
+      lfo.connect(lfoGain).connect(g.gain);
+      osc.connect(g).connect(master);
+      osc.start(); lfo.start();
+      sources.push(osc); sources.push(lfo);
+    });
+    master.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 1.2);
+    ambient.nodes = { master: master, sources: sources };
+    ambient.on = true;
+    return true;
+  }
+
+  $('#ambientToggle').addEventListener('click', function () {
+    if (ambient.on) {
+      stopAmbient();
+      this.textContent = '开启环境音';
+      this.setAttribute('aria-pressed', 'false');
+      toast('环境音已关闭。');
+    } else if (startAmbient()) {
+      this.textContent = '关闭环境音';
+      this.setAttribute('aria-pressed', 'true');
+      toast('环境音已开启，声音很轻。');
+    }
+  });
+
+  /* ---------- 心之所向 ---------- */
+  function renderTempleOptions() {
+    var select = $('#templeSelect');
+    var temples = Core.searchTemples($('#templeSearch').value);
+    select.innerHTML = '';
+    var placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = temples.length ? '请选择一座寺院…' : '没有找到，换个关键词试试';
+    select.appendChild(placeholder);
+    temples.forEach(function (temple) {
+      var option = document.createElement('option');
+      option.value = temple.id;
+      option.textContent = temple.name + ' · ' + temple.place;
+      select.appendChild(option);
+    });
+    select.value = state.templeId || '';
+    renderTempleDetail();
+  }
+
+  function renderTempleDetail() {
+    var temple = Core.findTemple(state.templeId);
+    $('#templeState').textContent = temple ? temple.name : '尚未选择';
+    $('#templeClear').hidden = !temple;
+    $('#templeDetail').innerHTML = temple
+      ? '<strong>' + escapeHtml(temple.name) + '</strong> · ' + escapeHtml(temple.place) + ' — ' + escapeHtml(temple.brief) + ' 已记为你的心之所向，只保存在本机。'
+      : '还没有选择。选一座想去看看、或只是惦记的寺院，放在心里就好。';
+    renderDailyNote();
+  }
+
+  $('#templeSearch').addEventListener('input', renderTempleOptions);
+  $('#templeSelect').addEventListener('change', function () {
+    state.templeId = this.value || null;
+    save(); renderTempleDetail();
+    var temple = Core.findTemple(state.templeId);
+    toast(temple ? '心之所向已记下：' + temple.name + '。' : '已清除心之所向。');
+  });
+  $('#templeClear').addEventListener('click', function () {
+    state.templeId = null;
+    save(); renderTempleOptions();
+    toast('已清除心之所向。');
+  });
+
   /* ---------- 写心愿 ---------- */
   var selectedCategory = state.draft.category;
   var selectedMood = state.draft.mood;
@@ -226,7 +527,8 @@
       content: $('#wishContent').value,
       category: selectedCategory,
       mood: selectedMood,
-      visibility: visibility ? visibility.value : 'private'
+      visibility: visibility ? visibility.value : 'private',
+      targetDate: $('#wishTargetDate').value || ''
     };
   }
 
@@ -258,6 +560,7 @@
     selectedCategory = value.category || '心境';
     selectedMood = value.mood || '平静';
     $$('input[name="visibility"]').forEach(function (radio) { radio.checked = radio.value === (value.visibility || 'private'); });
+    $('#wishTargetDate').value = value.targetDate || '';
     renderFormOptions(); updateWishCount();
   }
 
@@ -266,6 +569,7 @@
     $('#wishError').hidden = true;
   });
   $$('input[name="visibility"]').forEach(function (radio) { radio.addEventListener('change', persistDraft); });
+  $('#wishTargetDate').addEventListener('change', persistDraft);
 
   $('#wishForm').addEventListener('submit', function (event) {
     event.preventDefault();
@@ -311,13 +615,14 @@
   function wishCard(wish, options) {
     var blessed = Boolean(state.blessings[wish.id]);
     var article = document.createElement('article');
-    article.className = 'wish-card';
+    article.className = 'wish-card' + (wish.achievedAt ? ' is-achieved' : '');
     var actions = '';
     if (options.blessing) {
       actions += '<button class="button ' + (blessed ? 'primary' : 'secondary') + '" type="button" data-action="bless" aria-pressed="' + blessed + '">' + (blessed ? '已送祝福 · 点按取消' : '送上祝福') + '</button>';
     }
     if (options.manage) {
-      actions += '<button class="button secondary" type="button" data-action="edit">编辑</button>' +
+      actions += '<button class="button ' + (wish.achievedAt ? 'secondary' : 'primary') + '" type="button" data-action="achieve" aria-pressed="' + Boolean(wish.achievedAt) + '">' + (wish.achievedAt ? '恢复未达成' : '标记已达成') + '</button>' +
+        '<button class="button secondary" type="button" data-action="edit">编辑</button>' +
         '<button class="button danger" type="button" data-action="delete">删除</button>';
     }
     article.innerHTML =
@@ -326,8 +631,10 @@
         '<span class="tag">' + escapeHtml(wish.category) + '</span>' +
         '<span class="tag">' + escapeHtml(wish.mood) + '</span>' +
         (options.manage ? '<span class="tag">' + (wish.visibility === 'public' ? '心愿墙可见' : '仅自己可见') + '</span>' : '') +
+        (wish.achievedAt ? '<span class="tag achieved">已达成</span>' : '') +
       '</div>' +
       '<p>' + escapeHtml(wish.content) + '</p>' +
+      (wish.targetDate ? '<span class="wish-target">期望在 ' + formatTargetDate(wish.targetDate) + ' 前后</span>' : '') +
       '<span class="wish-date">' + formatDate(wish.createdAt) + (wish.demo ? ' · 作品示例' : '') + '</span>' +
       (actions ? '<div class="wish-actions">' + actions + '</div>' : '');
 
@@ -336,6 +643,12 @@
       var nowBlessed = Core.toggleBlessing(state, wish.id);
       save(); renderWall();
       toast(nowBlessed ? '祝福已送出。' : '已取消这份祝福。');
+    });
+    var achieveButton = article.querySelector('[data-action="achieve"]');
+    if (achieveButton) achieveButton.addEventListener('click', function () {
+      var updated = Core.toggleWishAchieved(state, wish.id);
+      save(); renderAll();
+      toast(updated && updated.achievedAt ? '这条心愿已达成。恭喜，慢慢来也有回响。' : '已恢复为未达成，继续惦记也很好。');
     });
     var editButton = article.querySelector('[data-action="edit"]');
     if (editButton) editButton.addEventListener('click', function () { startEdit(wish); });
@@ -379,6 +692,7 @@
   function renderStats() {
     var stats = Core.computeStats(state);
     $('#statWishes').textContent = stats.wishCount;
+    $('#statAchieved').textContent = stats.achievedCount;
     $('#statMinutes').textContent = stats.meditationMinutes;
     $('#statSessions').textContent = stats.meditationCount;
     $('#statDays').textContent = stats.ritualDays;
@@ -468,6 +782,9 @@
 
   /* ---------- 初始化 ---------- */
   function renderAll() {
+    renderDailyNote();
+    renderIncense();
+    renderTempleOptions();
     renderTodaySummary();
     renderWall();
     renderStats();
@@ -485,5 +802,6 @@
   if (state.draft.content.trim()) $('#draftStatus').textContent = '已恢复上次未写完的草稿';
   renderTimer();
   renderAll();
+  ensureBurnTicker();
   renderRoute(false);
 })();
