@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="愿安：一炷香的时间，一个安静写下心愿、坐一会儿的地方。点香、静坐、记录心愿，数据只保存在本机。">
+  <meta name="theme-color" content="#f4efe4">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="愿安">
+  <meta property="og:title" content="愿安 · 一炷香的时间">
+  <meta property="og:description" content="一个安静写下心愿、坐一会儿的地方。点一炷香，静坐几分钟，把此刻的心愿安放在这里。">
+  <meta property="og:image" content="assets/images/temple.webp">
+  <meta property="og:image:alt" content="远山薄雾中的宋式寺院插画">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="愿安 · 一炷香的时间">
+  <meta name="twitter:description" content="一个安静写下心愿、坐一会儿的地方。">
+  <meta name="twitter:image" content="assets/images/temple.webp">
+  <title>愿安 · 一炷香的时间</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" as="image" href="assets/images/temple.webp" fetchpriority="high">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <a class="brand" href="#today" aria-label="愿安，回到今日">
+      <img class="brand-logo" src="assets/images/logo.webp" alt="" width="800" height="800" decoding="async">
+      <span><strong>愿安</strong><small>一炷香的时间</small></span>
+    </a>
+    <nav class="main-nav" aria-label="主要导航">
+      <a href="#today" data-nav="today">今日</a>
+      <a href="#write" data-nav="write">写心愿</a>
+      <a href="#wall" data-nav="wall">心愿墙</a>
+      <a href="#footprint" data-nav="footprint">足迹</a>
+      <a href="#about" data-nav="about">作品说明</a>
+    </nav>
+    <button id="themeToggle" class="icon-button" type="button" aria-label="切换深浅主题"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16Z"></path></svg></button>
+  </header>
+
+  <main id="main" class="page-shell">
+    <!-- 今日 -->
+    <section id="view-today" class="view" data-view="today" aria-labelledby="todayTitle">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">一炷香的时间 · 此地不催你</p>
+          <h1 id="todayTitle" tabindex="-1">一个安静写下心愿、<br>坐一会儿的地方。</h1>
+          <p class="hero-lede">不用登录。点一炷香，静坐几分钟，再把此刻的心愿安放在这里。所有记录只保存在这台设备上。</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#ritual">开始今日仪式</a>
+            <a class="button secondary" href="#write">写下心愿</a>
+          </div>
+          <p id="todaySummary" class="quiet-note" aria-live="polite"></p>
+        </div>
+        <div class="hero-art">
+          <span class="vertical-inscription" aria-hidden="true">心安之处</span>
+          <figure class="hero-frame">
+            <img src="assets/images/temple.webp" alt="远山薄雾中的宋式寺院，松枝、朱砂太阳与淡金圆相" width="1400" height="965" fetchpriority="high" decoding="async">
+          </figure>
+          <span class="hero-seal" aria-hidden="true"><img src="assets/images/logo.webp" alt="" width="800" height="800" loading="lazy" decoding="async"></span>
+        </div>
+      </div>
+
+      <div id="ritual" class="ritual-grid">
+        <article class="card ritual-card" aria-labelledby="incenseTitle">
+          <div class="card-heading">
+            <div><p class="eyebrow">今日仪式 · 一</p><h2 id="incenseTitle">点一炷香</h2></div>
+            <span id="incenseState" class="status-pill">未点燃</span>
+          </div>
+          <figure class="incense-stage">
+            <img src="assets/images/incense-burner.webp" alt="宋代铜香炉中三炷香升起青烟，烟迹盘成圆相" width="1200" height="827" loading="lazy" decoding="async">
+            <span class="incense-glow" aria-hidden="true"></span>
+            <svg class="incense-smoke" viewBox="0 0 320 240" aria-hidden="true" focusable="false">
+              <path class="smoke smoke-a" d="M150 126 C132 98 168 84 150 48"></path>
+              <path class="smoke smoke-b" d="M160 124 C146 92 184 78 166 36"></path>
+              <path class="smoke smoke-c" d="M170 126 C154 100 190 86 174 52"></path>
+              <circle class="ember ember-a" cx="150" cy="128" r="2.4"></circle>
+              <circle class="ember ember-b" cx="160" cy="126" r="2.4"></circle>
+              <circle class="ember ember-c" cx="170" cy="128" r="2.4"></circle>
+            </svg>
+          </figure>
+          <p>把注意力放在呼吸上。香烟升起时，不必想出答案。</p>
+          <button id="incenseButton" class="button primary" type="button">点燃这炷香</button>
+        </article>
+
+        <article class="card ritual-card" aria-labelledby="meditationTitle">
+          <div class="card-heading">
+            <div><p class="eyebrow">今日仪式 · 二</p><h2 id="meditationTitle">静坐一会儿</h2></div>
+            <span id="meditationState" class="status-pill">准备好了</span>
+          </div>
+          <div class="duration-row" role="group" aria-label="选择静坐时长">
+            <button type="button" data-duration="1">1 分钟</button>
+            <button type="button" data-duration="3" aria-pressed="true">3 分钟</button>
+            <button type="button" data-duration="5">5 分钟</button>
+            <button type="button" data-duration="10">10 分钟</button>
+          </div>
+          <div class="timer-wrap">
+            <svg class="timer-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="timer-track" cx="110" cy="110" r="96"></circle>
+              <circle id="timerProgress" class="timer-progress" cx="110" cy="110" r="96"></circle>
+            </svg>
+            <div id="breathCircle" class="breath-circle" aria-hidden="true"></div>
+            <div class="timer-center">
+              <strong id="timerText">03:00</strong>
+              <span id="breathText">坐稳，肩膀放下</span>
+            </div>
+          </div>
+          <div class="button-row">
+            <button id="timerToggle" class="button primary" type="button">开始静坐</button>
+            <button id="timerReset" class="button ghost" type="button">重置</button>
+          </div>
+          <p class="quiet-note">呼吸节奏：吸气 4 秒 · 停留 2 秒 · 呼气 6 秒。完成一次后会记入足迹。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 写心愿 -->
+    <section id="view-write" class="view" data-view="write" aria-labelledby="writeTitle" hidden>
+      <div class="section-intro">
+        <p class="eyebrow">心愿记录</p>
+        <h1 id="writeTitle" tabindex="-1">写下此刻的心愿</h1>
+        <p>只写给自己也可以。草稿会自动保存在这台设备上，不会上传。</p>
+      </div>
+      <form id="wishForm" class="card form-card" novalidate>
+        <div class="field">
+          <label for="wishContent">心愿内容</label>
+          <textarea id="wishContent" rows="5" maxlength="220" placeholder="例如：愿家人身体安稳，我也能把日子过得从容一点。" aria-describedby="wishCount wishError"></textarea>
+          <div class="field-meta"><span id="draftStatus" aria-live="polite">草稿会自动保存</span><span id="wishCount">0 / 200</span></div>
+          <p id="wishError" class="error-text" role="alert" hidden></p>
+        </div>
+        <fieldset class="field">
+          <legend>分类</legend>
+          <div id="categoryOptions" class="chip-row"></div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>此刻的心情</legend>
+          <div id="moodOptions" class="chip-row"></div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>可见范围</legend>
+          <div class="choice-grid">
+            <label class="choice-card"><input type="radio" name="visibility" value="private" checked><span><strong>仅自己可见</strong><small>只出现在“我的足迹”里</small></span></label>
+            <label class="choice-card"><input type="radio" name="visibility" value="public"><span><strong>放到心愿墙</strong><small>在本机心愿墙中展示；当前版本不会上传到服务器</small></span></label>
+          </div>
+        </fieldset>
+        <div class="button-row">
+          <button id="wishSubmit" class="button primary" type="submit">收下这份心愿</button>
+          <button id="wishCancelEdit" class="button ghost" type="button" hidden>取消编辑</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 心愿墙 -->
+    <section id="view-wall" class="view" data-view="wall" aria-labelledby="wallTitle" hidden>
+      <div class="section-intro">
+        <p class="eyebrow">公开心愿</p>
+        <h1 id="wallTitle" tabindex="-1">心愿墙</h1>
+        <p>这里展示你选择公开的心愿。带“演示”标记的是作品示例，不是真实用户内容。</p>
+      </div>
+      <div class="card wall-tools">
+        <div class="field grow">
+          <label for="wallSearch">搜索心愿</label>
+          <input id="wallSearch" type="search" placeholder="输入关键词、分类或心情">
+        </div>
+        <div class="field">
+          <label for="wallCategory">分类</label>
+          <select id="wallCategory"><option>全部</option></select>
+        </div>
+        <label class="switch-row"><input id="hideDemo" type="checkbox"><span>隐藏演示内容</span></label>
+      </div>
+      <p id="wallSummary" class="quiet-note" aria-live="polite"></p>
+      <div id="wallList" class="wish-grid"></div>
+      <div id="wallEmpty" class="empty-state" hidden>
+        <h2>这里暂时安安静静</h2>
+        <p>换个关键词，或写下第一条公开心愿。</p>
+        <a class="button secondary" href="#write">去写心愿</a>
+      </div>
+    </section>
+
+    <!-- 足迹 -->
+    <section id="view-footprint" class="view" data-view="footprint" aria-labelledby="footprintTitle" hidden>
+      <div class="section-intro">
+        <p class="eyebrow">我的足迹</p>
+        <h1 id="footprintTitle" tabindex="-1">走过的时间，都算数</h1>
+        <p>不排名、不催打卡。这里只记录你来过、坐过、写过。</p>
+      </div>
+      <div class="stats-grid" aria-label="我的统计">
+        <article class="stat-card"><strong id="statWishes">0</strong><span>我的心愿</span></article>
+        <article class="stat-card"><strong id="statMinutes">0</strong><span>静坐总分钟</span></article>
+        <article class="stat-card"><strong id="statSessions">0</strong><span>静坐次数</span></article>
+        <article class="stat-card"><strong id="statDays">0</strong><span>累计仪式天数</span></article>
+      </div>
+
+      <h2 class="subheading">我的心愿</h2>
+      <div id="myWishList" class="wish-grid"></div>
+      <div id="myWishEmpty" class="empty-state" hidden>
+        <h2>这里还没有心愿</h2>
+        <p>写下一句也好，不必完整。</p>
+        <a class="button secondary" href="#write">写第一条心愿</a>
+      </div>
+
+      <div class="two-column">
+        <article class="card">
+          <p class="eyebrow">数据在你手里</p>
+          <h2>导出与导入</h2>
+          <p>导出文件只包含心愿、仪式记录与本地设置，不包含任何账号凭证。导入前会校验结构，损坏文件会被拒绝。</p>
+          <div class="button-row">
+            <button id="exportButton" class="button secondary" type="button">导出 JSON</button>
+            <label class="button ghost file-button" for="importInput">导入 JSON</label>
+            <input id="importInput" class="visually-hidden" type="file" accept="application/json,.json">
+          </div>
+          <hr>
+          <h3>清空本地数据</h3>
+          <p>会删除这台设备上的心愿、草稿、仪式记录与兴趣登记。此操作不可恢复。</p>
+          <button id="clearButton" class="button danger" type="button">清空全部本地数据</button>
+        </article>
+
+        <article class="card interest-card">
+          <p class="eyebrow">未来规划 · 兴趣验证</p>
+          <h2>心愿册与会员静坐</h2>
+          <p>这两项尚未开通，也没有开始收费。登记只是把你的兴趣记在这台设备上，不会产生订单或付款。</p>
+          <div class="interest-item">
+            <div><strong>心愿册</strong><span>年度回顾、精美导出与打印排版</span></div>
+            <button class="button secondary" type="button" data-interest="wishbook">登记兴趣</button>
+          </div>
+          <div class="interest-item">
+            <div><strong>会员静坐</strong><span>正版静坐音频、主题与更长时长的引导</span></div>
+            <button class="button secondary" type="button" data-interest="membership">登记兴趣</button>
+          </div>
+          <p class="quiet-note">如果未来正式推出，会先说明价格、退款与数据处理方式，再由你决定。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 作品说明 -->
+    <section id="view-about" class="view prose" data-view="about" aria-labelledby="aboutTitle" hidden>
+      <div class="section-intro">
+        <p class="eyebrow">愿安 · 作品说明</p>
+        <h1 id="aboutTitle" tabindex="-1">为什么重新做这一版</h1>
+        <p>旧版把静心工具、心愿墙和陌生人实物互助装在了一起，功能很多，主线却被稀释。新版定名「愿安」，主动做减法，只保留一条线：<strong>安静地坐一会儿，认真写下心愿。</strong></p>
+      </div>
+      <div class="prose-grid">
+        <article class="card"><h2>保留了什么</h2><ul><li>宋韵、宣纸、墨色与朱砂点缀的视觉气质</li><li>上香与静坐组成的今日仪式</li><li>心愿的书写、分类、公开与祝福</li><li>温和的足迹记录，不制造打卡焦虑</li></ul></article>
+        <article class="card"><h2>删掉了什么</h2><ul><li>实物互助与线下交付流程</li><li>模拟人物、模拟进度与看似真实的站点信息</li><li>排行榜、积分、徽章与签到惩罚</li><li>登录门槛与不必要的个人信息收集</li></ul></article>
+        <article class="card"><h2>产品边界</h2><p>这是一件帮助记录心愿与安放情绪的作品。它不提供宗教服务，不承诺任何宗教效果，也不替代医疗、心理咨询或现实中的求助渠道。</p><p>当前版本没有后端与账号系统，公开心愿只展示在本机心愿墙中；演示内容会明确标注。</p></article>
+        <article class="card"><h2>未来如何赚钱</h2><p>变现只围绕真实价值，不出售效果承诺：</p><ul><li>会员静坐：正版音频、主题与引导内容</li><li>心愿册：年度回顾、导出与打印排版</li><li>合作：寺院公开活动信息与文创导购</li></ul><p>目前仅做兴趣验证，尚未开通支付。</p></article>
+        <article class="card"><h2>技术说明</h2><ul><li>原生 HTML、CSS 与经典 JavaScript，无构建依赖</li><li>原创生成插画与 CSS / SVG 装饰，不使用来源不明的图片音频</li><li>localStorage 版本化存储，导入结构校验与容错</li><li>无外部请求、无第三方追踪、无账号凭证</li><li>核心逻辑有 Node 自动化测试覆盖</li></ul></article>
+        <article class="card"><h2>下一步上线清单</h2><ul><li>先找 10–20 位种子用户验证留存与付费兴趣</li><li>如需跨设备同步，再设计账号、隐私与审核系统</li><li>补齐内容授权、客服、退款与数据删除流程</li><li>做真机无障碍与性能走查后再公开推广</li></ul></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-brand"><img src="assets/images/logo.webp" alt="" width="800" height="800" loading="lazy" decoding="async"><span>愿安 — 记录心愿，安放此刻。</span></p>
+    <p>不提供宗教服务或效果承诺。数据默认只保存在本机浏览器。</p>
+  </footer>
+
+  <nav class="mobile-nav" aria-label="移动端导航">
+    <a href="#today" data-nav="today">今日</a>
+    <a href="#write" data-nav="write">写心愿</a>
+    <a href="#wall" data-nav="wall">心愿墙</a>
+    <a href="#footprint" data-nav="footprint">足迹</a>
+    <a href="#about" data-nav="about">说明</a>
+  </nav>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <form method="dialog">
+      <h2 id="confirmTitle">请确认</h2>
+      <p id="confirmMessage"></p>
+      <div class="button-row end">
+        <button class="button ghost" value="cancel" type="submit">取消</button>
+        <button id="confirmAccept" class="button danger" value="confirm" type="submit">确认</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
